@@ -17,6 +17,7 @@
     return t*t*(3-2*t);
   };
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let opening=false;
   let active, fading, timer, oldScale;
   // При касании браузер может притянуть click к соседней активной области.
   let touchHit;
@@ -94,7 +95,7 @@
   }
 
   function select(next){
-    if(active===next)return;
+    if(opening || active===next)return;
     cancelAnimationFrame(timer);
     const now=performance.now();
     if(fading){clear(fading);fading=null;}
@@ -119,7 +120,10 @@
 
   function press(a) {
     select(a);
-    if(a.item.href) location.assign(a.item.href);
+    if (a.item.href && !opening) {
+      opening=true;
+      openStory(a.item.id, () => { opening=false; select(null); });
+    }
   }
 
   // Кадры света независимы от прежней частоты появления подписи.
