@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="style.css">
   <script defer src="config.js"></script>
   <script defer src="painting.js"></script>
+  <script defer src="playlist.js"></script>
   <script defer src="player.js"></script>
 </head>
 <body>
@@ -16,31 +17,16 @@
       <img src="painting.png" alt="Сказочная страна с радугой, замком и волшебником" width="2000" height="1500" draggable="false" fetchpriority="high">
       <svg id="map" viewBox="0 0 2000 1500" xmlns="http://www.w3.org/2000/svg">
         <defs>
-          <image id="art" href="painting.png" width="2000" height="1500"/>
-          <radialGradient id="pool">
-            <stop stop-color="white" offset="0"/>
-            <stop stop-color="white" offset=".32" stop-opacity=".93"/>
-            <stop stop-color="white" offset=".65" stop-opacity=".42"/>
-            <stop stop-color="white" offset=".84" stop-opacity=".13"/>
-            <stop stop-color="white" offset="1" stop-opacity="0"/>
-          </radialGradient>
           <radialGradient id="shade">
             <stop stop-color="#1d1006" stop-opacity=".83"/>
             <stop offset=".48" stop-color="#211308" stop-opacity=".67"/>
             <stop offset="1" stop-color="#271506" stop-opacity="0"/>
           </radialGradient>
-          <filter id="soft" x="-60%" y="-60%" width="220%" height="220%">
-            <feGaussianBlur stdDeviation="24"/>
+          <filter id="halo" x="-60%" y="-60%" width="220%" height="220%">
+            <feGaussianBlur stdDeviation="7"/>
           </filter>
-          <filter id="paper" color-interpolation-filters="sRGB">
-            <feTurbulence type="fractalNoise" baseFrequency=".54" numOctaves="3" seed="14"/>
-            <feColorMatrix type="saturate" values="0"/>
-            <feComponentTransfer>
-              <feFuncR type="linear" slope="2.4" intercept="-.7"/>
-              <feFuncG type="linear" slope="2.4" intercept="-.7"/>
-              <feFuncB type="linear" slope="2.4" intercept="-.7"/>
-              <feFuncA type="linear" slope="0" intercept="1"/>
-            </feComponentTransfer>
+          <filter id="gold" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="1.5"/>
           </filter>
           <filter id="pencil" x="-8%" y="-12%" width="116%" height="124%">
             <feTurbulence type="fractalNoise" baseFrequency=".22" numOctaves="3" seed="8" result="fibers"/>
@@ -55,29 +41,25 @@
             M122 -15L119 -2Q134 -24 134 -12C134 -6 130 1 136 -1"/>
           </g>
         </defs>
-        <rect id="dusk" width="2000" height="1500" fill="#260e02" opacity="0"/>
-        <g id="lights"></g>
-        <g id="captions" aria-hidden="true"></g>
-        <g id="hints"></g>
+        <g id="lights" aria-hidden="true"></g>
+        <g id="hints" aria-hidden="true"></g>
         <g id="zones"></g>
       </svg>
     </div>
   </main>
 
-  <div class="dock" id="dock">
+  <div class="dock paused" id="dock">
     <button id="open" aria-label="включить музыку" aria-controls="player" aria-expanded="false">
       <svg viewBox="0 0 406 132" aria-hidden="true">
         <g class="oval" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round">
           <path d="M292 39C244 27 214 22 172 26C126 31 85 43 62 57C30 76 41 96 75 104C118 117 153 117 198 110Q271 100 324 96C348 92 365 79 364 68Q364 54 318 43"/>
           <path d="M290 36Q225 19 170 27C119 32 69 50 53 66C36 81 49 96 75 105Q131 121 201 110C246 104 302 101 326 95C364 85 386 58 317 41"/>
         </g>
-        <svg x="74" y="58" width="255" height="31" viewBox="0 0 256 31" preserveAspectRatio="none">
-          <g id="letters" fill="currentColor"></g>
-        </svg>
+        <text id="letters" x="202" y="78" text-anchor="middle" fill="currentColor" textLength="257" lengthAdjust="spacingAndGlyphs">включить музыку</text>
       </svg>
     </button>
     <div id="player" role="group" aria-label="Музыкальный плеер" inert>
-      <button id="toggle" aria-label="Пауза">
+      <button id="toggle" aria-label="Воспроизвести" disabled>
         <svg viewBox="0 0 54 58" fill="currentColor" aria-hidden="true">
           <path id="pause" d="M10 3Q15 2 23 3L22 19 19 54Q16 56 5 54L7 29Z M34 3Q41 2 47 4L46 23 43 54 30 55Q29 45 34 3Z"/>
           <path id="play" d="M10 3Q12 1 17 5L49 26Q52 29 47 32L11 55Q6 58 7 52Z"/>
@@ -90,7 +72,7 @@
         <svg viewBox="0 0 370 6" preserveAspectRatio="none" aria-hidden="true">
           <path fill="currentColor" d="M0 3Q2 1.6 14 2.2L149 2 240 2.6 369 2.3 370 3.6 271 3.7 190 3.4 15 4Q0 4 0 3Z"/>
         </svg>
-        <input type="range" min="0" max="10000" value="0" aria-label="Позиция в треке" id="seek">
+        <input type="range" min="0" max="10000" value="0" aria-label="Позиция в треке" id="seek" disabled>
       </div>
       <button id="close" aria-label="Свернуть плеер">
         <svg viewBox="0 0 34 22" fill="currentColor" aria-hidden="true">
@@ -105,4 +87,3 @@
   </div>
 </body>
 </html>
-
