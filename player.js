@@ -82,7 +82,7 @@
     panel.inert=false;
     open.inert=true;
     open.setAttribute('aria-expanded','true');
-    if(keyboard)(toggle.disabled?close:toggle).focus({preventScroll:true});
+    if(keyboard)(toggle.disabled?$('close'):toggle).focus({preventScroll:true});
     animation=setTimeout(()=>dock.classList.add('ready'),640);
     play();
   });
