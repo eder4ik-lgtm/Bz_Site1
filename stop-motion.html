@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Включить музыку</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="stop-motion.css">
+  <script defer src="config.js"></script>
+  <script defer src="stop-motion.js"></script>
+  <script defer src="player.js"></script>
+</head>
+<body>
+  <main id="window" aria-label="Интерактивная картина">
+    <div id="canvas">
+      <img src="painting.png" alt="Сказочная страна с радугой, замком и волшебником" width="2000" height="1500" draggable="false" fetchpriority="high">
+      <svg id="map" viewBox="0 0 2000 1500" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <image id="art" href="painting.png" width="2000" height="1500"/>
+          <radialGradient id="pool">
+            <stop stop-color="white" offset="0"/>
+            <stop stop-color="white" offset=".32" stop-opacity=".93"/>
+            <stop stop-color="white" offset=".65" stop-opacity=".42"/>
+            <stop stop-color="white" offset=".84" stop-opacity=".13"/>
+            <stop stop-color="white" offset="1" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="shade">
+            <stop stop-color="#1d1006" stop-opacity=".83"/>
+            <stop offset=".48" stop-color="#211308" stop-opacity=".67"/>
+            <stop offset="1" stop-color="#271506" stop-opacity="0"/>
+          </radialGradient>
+          <filter id="soft" x="-60%" y="-60%" width="220%" height="220%">
+            <feGaussianBlur stdDeviation="24"/>
+          </filter>
+          <filter id="paper" color-interpolation-filters="sRGB">
+            <feTurbulence type="fractalNoise" baseFrequency=".54" numOctaves="3" seed="14"/>
+            <feColorMatrix type="saturate" values="0"/>
+            <feComponentTransfer>
+              <feFuncR type="linear" slope="2.4" intercept="-.7"/>
+              <feFuncG type="linear" slope="2.4" intercept="-.7"/>
+              <feFuncB type="linear" slope="2.4" intercept="-.7"/>
+              <feFuncA type="linear" slope="0" intercept="1"/>
+            </feComponentTransfer>
+          </filter>
+          <filter id="pencil" x="-8%" y="-12%" width="116%" height="124%">
+            <feTurbulence type="fractalNoise" baseFrequency=".22" numOctaves="3" seed="8" result="fibers"/>
+            <feDisplacementMap in="SourceGraphic" in2="fibers" scale="1.85" xChannelSelector="R" yChannelSelector="G"/>
+          </filter>
+          <g id="handwriting" fill="none" stroke="#fff1cc" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.25" filter="url(#pencil)">
+            <path d="M7 -32Q3 -15 2 -3L1 -1C5 -17 22 -24 15 -10C11 -3 4 0 3 -2
+            M31 -18C29 -12 23 3 31 -2Q37 -5 43 -17L39 -3
+            M63 -32Q59 -18 55 -2M49 -17L69 -19
+            M85 -34Q79 -15 77 -2M72 -17L91 -18
+            M102 -15C94 -11 92 3 101 0C111 -3 114 -17 105 -16Q101 -16 101 -13
+            M122 -15L119 -2Q134 -24 134 -12C134 -6 130 1 136 -1"/>
+          </g>
+        </defs>
+        <rect id="dusk" width="2000" height="1500" fill="#260e02" opacity="0"/>
+        <g id="lights"></g>
+        <g id="captions" aria-hidden="true"></g>
+        <g id="hints"></g>
+        <g id="zones"></g>
+      </svg>
+    </div>
+  </main>
+
+  <div class="dock" id="dock">
+    <button id="open" aria-label="включить музыку" aria-controls="player" aria-expanded="false">
+      <svg viewBox="0 0 406 132" aria-hidden="true">
+        <g class="oval" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round">
+          <path d="M292 39C244 27 214 22 172 26C126 31 85 43 62 57C30 76 41 96 75 104C118 117 153 117 198 110Q271 100 324 96C348 92 365 79 364 68Q364 54 318 43"/>
+          <path d="M290 36Q225 19 170 27C119 32 69 50 53 66C36 81 49 96 75 105Q131 121 201 110C246 104 302 101 326 95C364 85 386 58 317 41"/>
+        </g>
+        <svg x="74" y="58" width="255" height="31" viewBox="0 0 256 31" preserveAspectRatio="none">
+          <g id="letters" fill="currentColor"></g>
+        </svg>
+      </svg>
+    </button>
+    <div id="player" role="group" aria-label="Музыкальный плеер" inert>
+      <button id="toggle" aria-label="Пауза">
+        <svg viewBox="0 0 54 58" fill="currentColor" aria-hidden="true">
+          <path id="pause" d="M10 3Q15 2 23 3L22 19 19 54Q16 56 5 54L7 29Z M34 3Q41 2 47 4L46 23 43 54 30 55Q29 45 34 3Z"/>
+          <path id="play" d="M10 3Q12 1 17 5L49 26Q52 29 47 32L11 55Q6 58 7 52Z"/>
+        </svg>
+      </button>
+      <svg id="title" viewBox="0 0 366 48" preserveAspectRatio="none" role="img">
+        <text x="0" y="39" fill="currentColor"></text>
+      </svg>
+      <div id="timeline">
+        <svg viewBox="0 0 370 6" preserveAspectRatio="none" aria-hidden="true">
+          <path fill="currentColor" d="M0 3Q2 1.6 14 2.2L149 2 240 2.6 369 2.3 370 3.6 271 3.7 190 3.4 15 4Q0 4 0 3Z"/>
+        </svg>
+        <input type="range" min="0" max="10000" value="0" aria-label="Позиция в треке" id="seek">
+      </div>
+      <button id="close" aria-label="Свернуть плеер">
+        <svg viewBox="0 0 34 22" fill="currentColor" aria-hidden="true">
+          <path d="M3 4L5 2 17 14 29 2 31 4 17 19Z"/>
+        </svg>
+      </button>
+    </div>
+    <svg id="star" viewBox="-20 -25 40 50" fill="currentColor" aria-hidden="true">
+      <path d="M0 -25C1.6 -3 2 -2 20 0C2 1.4 1.7 3 0 25C-1.6 4 -2 1 -20 0C-2 -2 -1 -3 0 -25"/>
+    </svg>
+    <audio id="audio" preload="none"></audio>
+  </div>
+</body>
+</html>
+
+
