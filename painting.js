@@ -48,8 +48,8 @@
     const hint=make(map.querySelector('#hints'),'g',{'data-hint':id});
     const shadow=make(make(hint,'g',{'clip-path':outside}),'ellipse',{rx:139,ry:68,fill:'url(#shade)'});
     const word = make(hint,'g');
-    make(word,'text',{fill:'#fff5bd','font-family':'Caveat, cursive','font-weight':700,'letter-spacing':'-1.1',
-      'font-size':name.length>6?47:57,x:68,'text-anchor':'middle',filter:'url(#pencil)'}).textContent=name;
+    make(word,'text',{fill:'#fff5bd','font-family':'Caveat, cursive','font-weight':550,'letter-spacing':'-.65',
+      'font-size':name.length>6?43:50,x:68,'text-anchor':'middle',filter:'url(#pencil)'}).textContent=name;
     const area={item,zone,lamp,hint,shadow,word,level:0};
     // pointerenter может возникнуть без движения мыши при первой отрисовке SVG.
     zone.addEventListener('pointermove',e=>{if(e.pointerType!=='touch') select(area);});
@@ -81,9 +81,10 @@
       else if(bounds.y>top+80*size){x=bounds.x+bounds.width/2-68*size;y=bounds.y-16*size;}
       else y=bounds.y+bounds.height+62*size;
     }
-    x=clamp(x,left+18*size,right-154*size);
+    const half=Math.max(69,a.word.firstElementChild.getComputedTextLength()/2+6);
+    x=clamp(x,left+(half-68+10)*size,right-(half+68+10)*size);
     y=clamp(y,top+54*size,bottom-40*size);
-    a.word.setAttribute('transform',`translate(${x} ${y}) rotate(-4) scale(${size})`);
+    a.word.setAttribute('transform',`translate(${x} ${y}) rotate(-3) scale(${size})`);
     a.shadow.setAttribute('transform',`translate(${x+67*size} ${y-15*size}) rotate(-6) scale(${size})`);
   }
 

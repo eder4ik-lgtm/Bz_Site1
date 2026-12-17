@@ -3,22 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="description" content="Explore the music of it’s good to be a tree. Discover releases, vinyl and events inside an interactive painting.">
   <title>it's good to be a tree</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
-  <script defer src="config.js"></script>
-  <script defer src="painting.js"></script>
+  <script defer src="config.js?v=paper2"></script>
+  <script defer src="painting.js?v=paper2"></script>
   <script defer src="playlist.js?v=1ddd5d5"></script>
   <script defer src="player.js?v=1ddd5d5"></script>
-  <link rel="stylesheet" href="stories.css">
+  <link rel="stylesheet" href="stories.css?v=paper2">
   <link rel="stylesheet" href="assets/fa28bcefb7-inter.css">
-  <script defer src="label.js"></script>
+  <script defer src="label.js?v=paper2"></script>
   <script defer src="docs.js"></script>
   <script defer src="inventory.js"></script>
-  <script defer src="store.js"></script>
-  <script defer src="sections.js"></script>
-  <script defer src="flight.js"></script>
-  <script defer src="stories.js"></script>
+  <script defer src="store.js?v=paper2"></script>
+  <script defer src="sections.js?v=paper2"></script>
+  <script defer src="flight.js?v=paper2"></script>
+  <script defer src="stories.js?v=paper2"></script>
 </head>
 <body>
  <div id="stage">
@@ -58,11 +59,11 @@
     </div>
   </main>
 
-  <div id="experience">
+  <div id="experience" lang="en">
   <section id="story" hidden>
     <div id="sheet" tabindex="-1">
       <div class="paper" aria-hidden="true"></div>
-      <button type="button" class="exit" aria-label="Закрыть и вернуться к картине">
+      <button type="button" class="exit" aria-label="Close and return to the painting">
         <svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
           <path d="M6 5Q12 10 26 26M26 6Q20 10 6 25M7 25L19 13"/>
         </svg>
@@ -71,13 +72,13 @@
     </div>
   </section>
   <div class="dock paused" id="dock">
-    <button id="open" aria-label="включить музыку" aria-controls="player" aria-expanded="false">
+    <button id="open" aria-label="play music" aria-controls="player" aria-expanded="false">
       <svg viewBox="0 0 406 132" aria-hidden="true">
         <g class="oval" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round">
           <path d="M292 39C244 27 214 22 172 26C126 31 85 43 62 57C30 76 41 96 75 104C118 117 153 117 198 110Q271 100 324 96C348 92 365 79 364 68Q364 54 318 43"/>
           <path d="M290 36Q225 19 170 27C119 32 69 50 53 66C36 81 49 96 75 105Q131 121 201 110C246 104 302 101 326 95C364 85 386 58 317 41"/>
         </g>
-        <text id="letters" x="202" y="78" text-anchor="middle" fill="currentColor" textLength="257" lengthAdjust="spacingAndGlyphs">включить музыку</text>
+        <text id="letters" x="202" y="78" text-anchor="middle" fill="currentColor">play music</text>
       </svg>
     </button>
     <div id="player" role="group" aria-label="Музыкальный плеер" inert>
@@ -109,9 +110,9 @@
   </div>
   </div>
  </div>
- <footer id="legal">
+ <footer id="legal" lang="en">
    <span>© 2026 it's good to be a tree</span>
-   <a href="#privacy">Политика конфиденциальности</a><a href="#offer">Публичная оферта</a>
+   <a href="#privacy">Privacy policy</a><a href="#offer">Public offer</a>
    <span>ИП Пушкин Сергей Викторович · ОГРНИП 318774600395431</span>
  </footer>
 </body>

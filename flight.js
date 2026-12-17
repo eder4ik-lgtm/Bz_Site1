@@ -36,7 +36,7 @@ const transfer = (() => {
     const w=Math.min(r.width,r.height*ratio), h=w/ratio;
     return {x:r.left+(r.width-w)/2,y:r.top+(r.height-h)/2,w,h};
   }
-  function show(item,slot,delay=0) {
+  function show(item,slot,delay=0,offscreen=false) {
     const img=art.get(item.id);
     const old=running.get(item.id);
     const origin=zone(item);
@@ -62,7 +62,7 @@ const transfer = (() => {
       if(slot) slot.append(img);
       else { img.remove(); imprint.remove(); item.shadow=null; }
     };
-    if(reduced.matches||!start.w) return end();
+    if(offscreen||reduced.matches||!start.w) return end();
     img.className='flight';
     document.body.append(img);
     img.style.width=start.w+'px';

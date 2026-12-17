@@ -906,6 +906,7 @@ const label = {
     "<a aria-label=\"Facebook\" class=\"cw-btn\" href=\"https://www.facebook.com/itsgoodtobeatree\" rel=\"noopener noreferrer\" target=\"_blank\" title=\"Facebook\"> <svg viewBox=\"0 0 24 24\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z\"></path></svg> </a>",
     "<a aria-label=\"Bandcamp\" class=\"cw-btn\" href=\"https://itsgoodtobeatree.bandcamp.com\" rel=\"noopener noreferrer\" target=\"_blank\" title=\"Bandcamp\"> <img alt=\"Bandcamp\" src=\"assets/0067079f90-bandcamp-button-bc-c.png\"/> </a>"
   ],
+  "photoSizes": [[1600,1067],[1067,1600],[1600,1066],[1280,1600],[1067,1600],[1280,1600],[1143,1600],[1143,1600],[1600,1067],[914,1280],[1600,1067],[1600,1067],[1600,1067],[1600,1067]],
   "photos": [
     "assets/67f29795b9-134FrdI3Z28RIXwmrUuMnW5hga9AJwtRh.jpg",
     "assets/6a1685c9d8-1gprOyhPWB6sZXijFDy-WFgvq8Q9VrBMo.jpg",

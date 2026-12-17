@@ -58,7 +58,7 @@ html.reading{overflow:hidden}
 .storehead .signature{margin-bottom:12px}
 .storehead .landing{position:absolute;bottom:0;left:2%;width:20%;height:86%}
 .storehead>a{position:absolute;right:3%;font-size:15px}
-.merch{display:grid;grid-template-columns:1fr 1fr;gap:4%;padding:0 4% 32px;text-align:center}
+.merch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 4%;padding:0 4% 32px;text-align:center}
 .merch article{display:flex;flex-direction:column;align-items:center;min-width:0}
 .merch article>a:first-child{width:100%;display:block}
 .merch img,.product img,.items img{width:100%;aspect-ratio:860/649;object-fit:contain;mix-blend-mode:multiply}
@@ -163,8 +163,8 @@ html.reading{overflow:hidden}
 .dusk .cloud{width:25%;left:6%;bottom:7%}
 #story .kicker{margin:30px var(--edge) 18px;text-transform:uppercase;font-weight:500;letter-spacing:.12em;font-size:13px}
 .all{display:block;text-align:right;margin:-10px var(--edge) 0}
-.strip{display:flex;gap:3px;overflow:auto;cursor:grab;scrollbar-width:thin}
-.strip img{height:clamp(230px,23vw,450px);width:auto;object-fit:cover}
+.strip{columns:3;column-gap:9px}.strip a{display:block;break-inside:avoid;margin-bottom:9px}
+.strip img{width:100%;height:auto}
 .event{margin:var(--edge);display:flex;gap:6%;align-items:center;text-decoration:none}
 #story .event img{width:34%;max-width:245px}
 #story .event h2{font-size:1.5em;margin:8px 0}
@@ -179,7 +179,7 @@ html.reading{overflow:hidden}
  #story #sheet{width:92vw}
  #story{--edge:24px}
  .covers{grid-template-columns:repeat(3,1fr)}
- .merch{gap:2%}
+ .merch{gap:28px 2%}
  .addresses{padding:38px 24px}
 }
 @media(max-width:670px){
@@ -226,6 +226,9 @@ html.reading{overflow:hidden}
  .items article>button{grid-area:1/3}
  .quantity{grid-area:2/1/3/3;justify-content:start}
  .items article strong{grid-area:2/2/3/4;justify-self:end}
+ .items article .quantity{width:max-content}
+ .items article .quantity button{width:38px}
+ .items article .quantity output{min-width:1.4em;text-align:center}
  .summary{flex-direction:column}
  .intro .signature{width:66%}
  #story .intro p{margin:10px 0 20px}
@@ -270,9 +273,25 @@ html.reading{overflow:hidden}
 #story .label-art img{width:23%;min-width:140px}
 #story .intro .black{margin-top:22px}
 .events-page{padding:24px var(--edge) var(--edge)}
-#story .events-page h1{font:600 54px/1 Caveat,cursive}
+#story .events-page h1{font:400 clamp(32px,3.5vw,56px)/1.08 Inter,Arial,sans-serif;letter-spacing:-.04em}
 .events-page .event{margin:20px 0 30px}
-.events-page .strip img{height:clamp(190px,19vw,300px)}
+.events-page .event span{text-decoration:underline;text-underline-offset:.2em}
+#story .events-page .event img{width:46%;height:auto;max-width:none}
+#reader>.back{margin:22px var(--edge) 0}
+#reader>.back+.document{padding-top:12px}
+#story form>small:first-child{margin:0 0 18px}
+#story form small:empty{display:none}
+#story .all{display:flex;justify-content:flex-end;margin-bottom:16px}
+#story .intro .signature{object-fit:contain}
+#story .items article>a:nth-child(2){flex:1}
+#story .items .quantity{flex:none}
+@media(max-width:670px){
+ .strip{columns:2}
+ .events-page .event{display:block}
+ #story .events-page .event img{width:100%;margin-bottom:16px}
+ .events-page .event h2{margin-block:5px}
+}
+@media(prefers-reduced-motion:reduce){#story,#story *,#dock,#dock *{transition:none!important}}
 /* Printed sheets: irregular cut edge and pigment from the original artwork. */
 #story{
  --paper:#fbf3de;--ink:#222819;--acid:#e5f770;--forest:#203e32;
@@ -289,24 +308,24 @@ html.reading{overflow:hidden}
 #story .exit:focus-visible,#story .black:focus-visible{outline:2px dashed var(--acid);outline-offset:-5px}
 #story .black{background:var(--forest);color:#fff4d8;font-weight:500;letter-spacing:.005em;border-radius:4% 7% 6% 3% / 18% 14% 21% 11%;clip-path:polygon(1% 6%,19% 2%,30% 5%,73% 1%,99% 4%,98.5% 22%,100% 72%,99% 96%,72% 98%,48% 95%,14% 99%,0 94%,1.4% 60%,0 30%)}
 #story .black:hover{background:#305744;color:var(--acid)}
-#story .back,#story .join,.storelinks a,.endlinks a,.all,.product .bag,.delivery .bag{font:600 24px/1.1 Caveat,cursive;text-decoration:none;color:var(--forest);transform:rotate(-2deg)}
+#story .back,#story .join,.storelinks a,.endlinks a,.all,.product .bag,.delivery .bag{font:500 16px/1.4 Inter,Arial,sans-serif;text-decoration:none;color:var(--forest);display:inline-flex;align-items:center;min-height:42px}
 #story a:not(.black):hover{text-decoration:underline}
 #story :is(h1,h2){text-wrap:balance;color:var(--forest)}
-#story .discography h1,#story .carttop h1,#story .lake h1,#story .delivery h1{font:600 clamp(40px,4.6vw,74px)/.95 Caveat,cursive;letter-spacing:-.035em;transform:rotate(-3deg)}
+#story .discography h1,#story .carttop h1,#story .lake h1,#story .delivery h1{font:400 clamp(32px,3.6vw,62px)/1.08 Inter,Arial,sans-serif;letter-spacing:-.045em}
 #story .delivery h1{font-size:clamp(36px,3.6vw,58px)}
 #story .carttop h1{margin-bottom:16px}
 #story .discography .signature{margin-right:3%;width:26%}
 #story .signature{opacity:.91}
 #story .storehead{border:none;min-height:clamp(135px,11vw,185px)}
-.storelinks{position:absolute;right:3%;display:grid;justify-items:end;gap:9px}
+.storelinks{position:absolute;right:3%;display:grid;justify-items:end;gap:0}
 #story .storehead span{font-size:11px;letter-spacing:.11em}
 #story .merch{padding-bottom:40px}
 #story .merch article{padding-inline:3%}
 #story .merch p{font-weight:400;font-size:.89em;color:#494639}
 #story .merch h2{font-weight:600}
-#story .price{font:600 27px/1.1 Caveat,cursive;color:#87391e}
+#story .price{font:500 21px/1.3 Inter,Arial,sans-serif;color:#87391e}
 #story .merch img{mix-blend-mode:multiply}
-#story .product .bag{display:block;margin-block:10px}
+#story .product .bag{margin-right:24px}
 #story .sold{color:#94412c;font-weight:500}
 .covers a{text-decoration:none}
 .covers span{display:block;margin-top:9px;line-height:1.28;font-size:.9em;font-weight:500}
@@ -331,31 +350,35 @@ html.reading{overflow:hidden}
 #story :is(input,textarea):focus-visible{outline:none;border-color:var(--forest);box-shadow:0 2px 0 var(--forest)}
 #story label,#story legend{font-weight:500;color:var(--forest)}
 #story #demoform,#story #newsletter{padding-right:max(52px,var(--edge))}
-#story .camp h1{font-weight:400}
+#story .camp h1{font-weight:400;font-size:clamp(28px,2.9vw,45px)}
+@media(min-width:671px){
+ #story .camp{justify-content:center}
+ #story .camp .landing{margin-top:clamp(36px,6vh,80px)}
+}
 #story .carttop{background:#dae2c4}
 #story .items{padding-bottom:42px}
 #story #checkout,#story .document{padding-block:44px}
 #story .intro h1{font-size:clamp(20px,2.15vw,38px);line-height:1.27;letter-spacing:-.035em;font-weight:400}
 #story .intro p{letter-spacing:.08em;font-size:12px}
-#story .kicker{font:600 35px/1 Caveat,cursive;transform:rotate(-1deg);text-transform:none;letter-spacing:-.025em}
+#story .kicker{font:400 clamp(24px,2.3vw,36px)/1.15 Inter,Arial,sans-serif;text-transform:none;letter-spacing:-.035em}
 @media(max-width:810px){
  #story .exit{width:44px;height:44px;right:-3px;top:-4px}
  #story .exit svg{width:25px}
  #story .discography .signature{margin-right:6%}
  .storelinks{right:5%}
- .storelinks a{font-size:21px}
+ .storelinks a{font-size:15px}
  #story .storehead span{font-size:10px}
  #story .platforms{padding-inline:10px}
 }
 @media(max-width:670px){
  #story .exit{right:1px;top:1px}
  #story .storehead{min-height:122px;padding-right:26px;gap:3%;align-items:center}
- .storelinks{bottom:6px;right:0;width:70%;display:flex;justify-content:center;gap:14px}
- .storelinks a{font-size:20px}
- .storehead>div:nth-child(2){padding-bottom:14px}
+ .storelinks{bottom:0;right:0;width:70%;display:flex;justify-content:center;gap:14px}
+ .storelinks a{font-size:14px}
+ .storehead>div:nth-child(2){padding-bottom:22px}
  #story .storehead span{font-size:8px}
  #story .storehead .signature{margin-bottom:4px}
- #story .discography h1{font-size:clamp(32px,9vw,47px)}
+ #story .discography h1{font-size:clamp(23px,7vw,38px)}
  #story .discography .signature{margin-right:2%;width:24%}
  #story .discography{height:109px;padding-top:5px}
  #story .merch p{font-size:14px}
@@ -363,18 +386,21 @@ html.reading{overflow:hidden}
  .covers span{font-size:13px}
  #story .album aside{padding:36px 25px 12px}
  #story .product>div{padding-bottom:35px}
+ #story .album,#story .product{position:relative;padding-top:54px}
+ #story :is(.album,.product) .back{position:absolute;top:9px;left:var(--edge)}
+ #story .album aside{padding-top:8px}
  #story :is(.sky,.route,.camp,.lake>div,.dusk){clip-path:polygon(0 0,100% 0,100% 98%,74% 100%,49% 97%,23% 99%,0 97%)}
  #story .carttop h1{font-size:34px}
  #story .carttop{padding:29px 6% 15px;gap:4%}
  #story .carttop .black{padding:10px 15px;font-size:14px}
- #story .lake h1{font-size:39px}
- #story .delivery h1{font-size:36px}
+ #story .lake h1{font-size:31px}
+ #story .delivery h1{font-size:31px}
  #story #demoform,#story #newsletter{padding:22px 24px 32px}
  #story .camp{padding-right:32px}
- #story .camp h1{font-size:17px}
+ #story .camp h1{font-size:25px}
  #story .intro>div:first-child{padding-top:32px}
  #story .intro h1{font-size:22px}
  #story .intro p{font-size:10px}
- #story .kicker{font-size:31px}
+ #story .kicker{font-size:25px}
  #story .document{padding-top:28px}
 }

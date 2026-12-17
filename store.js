@@ -33,7 +33,7 @@ const store = (() => {
     const rate=shipping();
     form.querySelector('output').textContent=money(subtotal()+rate.price);
     form.querySelector('[name=address]').required=!rate.name.startsWith('Самовывоз');
-    form.querySelector('.tariff').textContent=rate.name.startsWith('СДЭК')?'Без учёта тарифа СДЭК':'';
+    form.querySelector('.tariff').textContent=rate.name.startsWith('СДЭК')?'CDEK shipping is charged separately.':'';
   }
   function save(form) {
     drafts[form.id]=Object.fromEntries(new FormData(form));
@@ -48,13 +48,16 @@ const store = (() => {
   const reader=document.querySelector('#reader');
   reader.addEventListener('input',e=>{
     const form=e.target.form;
-    if(form) save(form);
+    if(form){
+      save(form);
+      form.querySelector('[role=status]').textContent='';
+    }
   });
   reader.addEventListener('submit',e=>{
     e.preventDefault();
     save(e.target);
     const note=e.target.querySelector('[role=status]');
-    note.textContent='Форма заполнена. Отправка не подключена, данные остались в этой вкладке.';
+    note.textContent='The fields look valid. Nothing was sent.';
     note.scrollIntoView({block:'nearest'});
   });
   return {records,albums,qty,count,subtotal,money,rates,change,save,restore};

@@ -84,15 +84,10 @@ const scene = {
 
 // Painting ID → public hash, lettering, accessible section name
 const destinations = {
-  rainbow: ['releases','releases','Релизы'],
-  castle: ['shop','shop','Магазин'],
-  car: ['delivery','доставка','Доставка'],
-  tent: ['demo','demo','Демо'],
-  bird: ['contacts','contacts','Контакты'],
-  swan: ['subscribe','подписка','Подписка'],
-  dragon: ['cart','корзина','Корзина'],
-  bed: ['about','о лейбле','О лейбле']
+  rainbow: 'releases', castle: 'shop', car: 'delivery', tent: 'demo',
+  bird: 'contacts', swan: 'subscribe', dragon: 'cart', bed: 'about'
 };
 for (const item of scene.objects) {
-  [item.href,item.name,item.section] = destinations[item.id];
+  item.name=item.href=destinations[item.id];
+  item.section=item.name[0].toUpperCase()+item.name.slice(1);
 }

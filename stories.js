@@ -4,8 +4,8 @@
   const painting=$('#window'), foot=$('#legal'), group=$('#experience');
   const title=document.title;
   let current, origin, savedY=0, revision=0, lastUrl='', timer;
-  const positions=new Map();
-  let morph,reveal;
+  const positions=new Map(), returnFocus=new Map();
+  let morph,reveal,lastFrom='';
   history.scrollRestoration='manual';
   const dock=$('#dock');
   function measure(){
@@ -19,7 +19,8 @@
   function go(name) {
     const url=location.pathname+location.search+(name?'#'+name:'');
     if(url===location.pathname+location.search+location.hash) return;
-    history.pushState(null,'',url);
+    const from=current?location.hash:'';
+    history.pushState({from},'',url);
     update();
   }
   window.openStory=go;
@@ -38,7 +39,9 @@
     origin=null;
   }
   function update() {
-    const next=sections.resolve(location.hash);
+    const from=history.state?.from || '';
+    const next=sections.resolve(location.hash,from);
+    if(next?.name==='cart' && location.hash==='#checkout')history.replaceState({from},'','#cart');
     const prev=current;
     if(!next&&!prev)return;
     const version=++revision;
@@ -63,8 +66,13 @@
     window.dispatchEvent(new Event('storyreset'));
     for (const form of reader.querySelectorAll('form'))store.save(form);
     if(prev)positions.set(lastUrl,reader.scrollTop);
-    if(prev?.item)transfer.show(prev.item,null);
+    if(opening){positions.clear();returnFocus.clear();}
+    if(prev?.item){
+      const oldSlot=reader.querySelector('.landing');
+      transfer.show(prev.item,null,0,oldSlot.getBoundingClientRect().bottom<=reader.getBoundingClientRect().top);
+    }
     current=next;
+    const lastRoute=lastUrl;
     lastUrl=location.hash;
     document.title=next?next.title+' · '+title:title;
     story.classList.toggle('shown',!!next);
@@ -80,11 +88,14 @@
     reader.innerHTML=next.html;
     sheet.classList.toggle('detail',!!reader.querySelector('.album,.product'));
     store.restore(reader);
-    reader.scrollTop=prev&&!prev.item&&next.item?(positions.get(location.hash)||0):0;
+    const returning=prev && (lastFrom===location.hash || (!prev.item && next.item && lastRoute.split('/')[0]===location.hash));
+    lastFrom=from;
+    reader.scrollTop=returning?(positions.get(location.hash)||0):0;
     const slot=reader.querySelector('.landing');
-    if(slot && slot.getBoundingClientRect().bottom<reader.getBoundingClientRect().top)reader.scrollTop=0;
-    if(next.item)transfer.show(next.item,slot,prev?.item?135:0);
-    sheet.focus({preventScroll:true});
+    if(next.item)transfer.show(next.item,slot,prev?.item?135:0,slot.getBoundingClientRect().bottom<=reader.getBoundingClientRect().top);
+    const saved=returning && returnFocus.get(location.hash);
+    const target=saved && [...reader.querySelectorAll('a')].find(a=>a.hash===saved);
+    (target||sheet).focus({preventScroll:true});
     if(!instant){
       // Move only the paper. The artwork has its own trajectory.
       if(previousBounds) {
@@ -98,14 +109,6 @@
       reveal=reader.animate([{opacity:0},{opacity:0,offset:.15},{opacity:1}],
         {duration:opening?480:325,delay:opening?125:115,fill:'backwards',easing:'ease-out'});
     }
-    const strip=reader.querySelector('.strip');
-    if(strip)strip.onpointerdown=e=>{
-      if(e.pointerType!=='mouse')return;
-      const start=strip.scrollLeft;
-      strip.setPointerCapture(e.pointerId);
-      strip.onpointermove=ev=>strip.scrollLeft=start+e.clientX-ev.clientX;
-      strip.onlostpointercapture=()=>strip.onpointermove=null;
-    };
   }
   document.addEventListener('click',e=>{
     if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
@@ -114,8 +117,10 @@
     if(link){
       e.preventDefault();
       const name=link.hash.slice(1);
+      if(reader.contains(link))returnFocus.set(location.hash,link.hash);
       if(foot.contains(link)) link.focus({preventScroll:true});
       if(link.hash===location.hash){reader.scrollTop=0;return;}
+      if(link.matches('.back') && history.state?.from===link.hash && history.length>1)return history.back();
       return go(name==='home'?'':name);
     }
     const action=e.target.closest('#sheet [data-action]')?.dataset;
@@ -129,7 +134,7 @@
     reader.querySelector('.carttop>div:last-child').replaceWith(fragment.content.querySelector('.carttop>div:last-child'));
     reader.querySelector('.items').replaceWith(fragment.content.querySelector('.items,.empty'));
     reader.scrollTop=offset;
-    (reader.querySelector(`[data-action="${action.action}"]:not(:disabled)`)||reader.querySelector('.carttop a')||sheet).focus({preventScroll:true});
+    (reader.querySelector(`[data-id="${action.id}"][data-action="${action.action}"]:not(:disabled)`)||reader.querySelector('.carttop a')||sheet).focus({preventScroll:true});
   });
   document.addEventListener('keydown',e=>{
     if(story.hidden)return;

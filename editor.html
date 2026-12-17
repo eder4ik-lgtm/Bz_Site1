@@ -1,8 +1,8 @@
 <!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Каталог лейбла</title>
 <style>body{max-width:740px;margin:24px auto;padding:0 14px;font:16px/1.45 system-ui}button,input,textarea{font:inherit;padding:6px}input:not([type=checkbox]),textarea{display:block;width:100%;box-sizing:border-box}label{display:block;margin:12px 0}li{margin:6px 0}button{cursor:pointer}small{display:block;color:#555}#status{color:#215536}</style>
 <h2>Каталог лейбла</h2>
-<button id="shop">Магазин</button> <button id="releases">Релизы</button> <button id="add">+ Добавить</button>
-<p id="status" role="status"></p><div id="list"></div>
+<div id="controls" hidden><button id="shop">Магазин</button> <button id="releases">Релизы</button> <button id="add">+ Добавить</button> <button id="stop">Остановить редактор</button></div>
+<p id="status" role="status">Для управления каталогом запустите admin.bat на компьютере владельца и откройте http://127.0.0.1:8850/ в том же браузере.</p><div id="list"></div>
 <form hidden id="edit">
 <label>Название<input required name="title"></label>
 <label>Обложка (до 8 МБ)<input type="file" id="cover" accept="image/png,image/jpeg,image/webp"></label>
@@ -16,10 +16,14 @@
 </form>
 <p><small>Изменения сохраняются на этом компьютере. Для обновления GitHub Pages опубликуйте inventory.js и новые обложки из assets.</small></p>
 <script>
-const $=id=>document.getElementById(id), f=$('edit'), key=location.hash.slice(1)||sessionStorage.editor
-if(key)sessionStorage.editor=key
-history.replaceState(null,'','/')
-let data=[],kind='shop',uid=''
+const $=id=>document.getElementById(id), f=$('edit')
+let key=location.hash.slice(1)
+const local=location.origin==='http://127.0.0.1:8850'
+if(location.protocol==='http:' && location.hostname==='127.0.0.1'){
+ history.replaceState(null,'','/')
+ if(local)try{key=key||localStorage.treeEditor}catch{}
+}
+let data=[],kind='shop',uid='',pending=false,revision
 function show(k){
  kind=k;f.hidden=true;$('list').hidden=false
  $('shop').disabled=k==='shop';$('releases').disabled=k==='releases'
@@ -33,8 +37,9 @@ function show(k){
  $('list').replaceChildren(ul)
 }
 function edit(r={}){
- uid=r.uid||'';f.reset();$('list').hidden=true;f.hidden=false;$('status').textContent=''
+ uid=r.uid||'';revision=r.revision;f.reset();$('list').hidden=true;f.hidden=false;$('status').textContent=''
  const shop=kind==='shop'
+ for(const n of ['price','quantity']) f.elements[n].required=shop
  $('goods').hidden=!shop;$('music').hidden=shop
  for(const n of ['title','price','quantity','position'])f.elements[n].value=r[n]??(n==='title'?'':0)
  f.elements.hidden.checked=!!r.hidden
@@ -45,19 +50,43 @@ function edit(r={}){
 async function request(body){
  try{
  const res=await fetch('/items',{method:body?'POST':'GET',headers:{'X-Editor':key},body})
- if(!res.ok)throw Error(res.status===403?'Откройте вкладку через admin.bat':await res.json())
- data=await res.json();show(kind);$('status').textContent=body?'Сохранено. Обновите вкладку сайта.':''
+ if(!res.ok)throw Error(res.status===403?'Запустите admin.bat и откройте ссылку в том же браузере.':await res.json())
+ data=await res.json()
+ if(local)try{localStorage.treeEditor=key}catch{}
+ $('controls').hidden=false
+ show(kind);$('status').textContent=body?'Сохранено. Обновите вкладку сайта.':''
  }catch(e){$('status').textContent=e.message;scrollTo(0,0)}
 }
 $('shop').onclick=()=>show('shop');$('releases').onclick=()=>show('releases');$('cancel').onclick=()=>show(kind);$('add').onclick=()=>edit()
 f.onsubmit=async e=>{
  e.preventDefault()
- const fields={...Object.fromEntries(new FormData(f)),kind,uid},file=$('cover').files[0]
+ if(pending)return
+ pending=true
+ const fields={...Object.fromEntries(new FormData(f)),kind,uid,revision},file=$('cover').files[0]
+ const buttons=[...document.querySelectorAll('button:not(:disabled)')]
+ buttons.forEach(btn=>btn.disabled=true)
+ try{
  if(file){
  if(file.size>8388608)return alert('Максимум 8 МБ')
- fields.image=await new Promise(resolve=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result.split(',')[1]);reader.readAsDataURL(file)})
+ fields.image=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=reject;reader.onload=()=>resolve(reader.result.split(',')[1]);reader.readAsDataURL(file)})
  }
  await request(JSON.stringify(fields))
+ }catch{$('status').textContent='Не удалось прочитать файл.'}
+ finally{
+  pending=false
+  buttons.forEach(btn=>btn.disabled=false)
+  $('shop').disabled=kind==='shop';$('releases').disabled=kind==='releases'
+ }
 }
-request()
+$('stop').onclick=async()=>{
+ if(!confirm('Остановить редактор? Для запуска снова откройте admin.bat.'))return
+ try{
+  const result=await fetch('/stop',{method:'POST',headers:{'X-Editor':key}})
+  if(!result.ok)throw Error()
+  $('controls').hidden=$('list').hidden=f.hidden=true
+  $('status').textContent='Редактор остановлен. Для запуска откройте admin.bat.'
+  localStorage.removeItem('treeEditor')
+ }catch{$('status').textContent='Редактор недоступен. Запустите admin.bat.'}
+}
+if(key && location.hostname==='127.0.0.1')request()
 </script></html>
