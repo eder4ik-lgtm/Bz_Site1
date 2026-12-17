@@ -100,7 +100,7 @@
     if(keyboard)open.focus({preventScroll:true});
   }
   $('close').addEventListener('click',close);
-  document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape' && document.querySelector('#story').hidden && !e.defaultPrevented)close();});
   seek.addEventListener('input',()=>{
     const fraction=Number(seek.value)/10000;
     showProgress(fraction);

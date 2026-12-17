@@ -1,0 +1,63 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Каталог лейбла</title>
+<style>body{max-width:740px;margin:24px auto;padding:0 14px;font:16px/1.45 system-ui}button,input,textarea{font:inherit;padding:6px}input:not([type=checkbox]),textarea{display:block;width:100%;box-sizing:border-box}label{display:block;margin:12px 0}li{margin:6px 0}button{cursor:pointer}small{display:block;color:#555}#status{color:#215536}</style>
+<h2>Каталог лейбла</h2>
+<button id="shop">Магазин</button> <button id="releases">Релизы</button> <button id="add">+ Добавить</button>
+<p id="status" role="status"></p><div id="list"></div>
+<form hidden id="edit">
+<label>Название<input required name="title"></label>
+<label>Обложка (до 8 МБ)<input type="file" id="cover" accept="image/png,image/jpeg,image/webp"></label>
+<small>Оставьте пустым, чтобы сохранить текущее изображение.</small>
+<div id="goods"><label>Цена, ₽<input type="number" min="0" name="price"></label><label>В наличии, шт.<input type="number" min="0" name="quantity"></label></div>
+<label>Описание или треклист<textarea name="body" rows="7"></textarea></label>
+<label id="music">Площадки, по одной на строке<textarea name="links" rows="5" placeholder="Bandcamp | https://..."></textarea></label>
+<label>Порядок (меньше — выше)<input type="number" name="position" required></label>
+<label><input type="checkbox" name="hidden"> Скрыть с сайта</label>
+<button>Сохранить</button> <button type="button" id="cancel">Отмена</button>
+</form>
+<p><small>Изменения сохраняются на этом компьютере. Для обновления GitHub Pages опубликуйте inventory.js и новые обложки из assets.</small></p>
+<script>
+const $=id=>document.getElementById(id), f=$('edit'), key=location.hash.slice(1)||sessionStorage.editor
+if(key)sessionStorage.editor=key
+history.replaceState(null,'','/')
+let data=[],kind='shop',uid=''
+function show(k){
+ kind=k;f.hidden=true;$('list').hidden=false
+ $('shop').disabled=k==='shop';$('releases').disabled=k==='releases'
+ const ul=document.createElement('ol')
+ for(const r of data.filter(r=>r.kind===kind)){
+  const li=document.createElement('li'), btn=document.createElement('button')
+  btn.textContent=r.title;btn.onclick=()=>edit(r)
+  li.append(btn, r.hidden?' · скрыто':k==='shop'?' · '+r.price+' ₽ · '+r.quantity+' шт.':'')
+  ul.append(li)
+ }
+ $('list').replaceChildren(ul)
+}
+function edit(r={}){
+ uid=r.uid||'';f.reset();$('list').hidden=true;f.hidden=false;$('status').textContent=''
+ const shop=kind==='shop'
+ $('goods').hidden=!shop;$('music').hidden=shop
+ for(const n of ['title','price','quantity','position'])f.elements[n].value=r[n]??(n==='title'?'':0)
+ f.elements.hidden.checked=!!r.hidden
+ f.elements.body.value=shop?r.descr||'':r.details?.text||''
+ f.elements.links.value=(r.details?.links||[]).map(([n,u])=>n+' | '+u).join('\n')
+ $('cover').required=!uid
+}
+async function request(body){
+ try{
+ const res=await fetch('/items',{method:body?'POST':'GET',headers:{'X-Editor':key},body})
+ if(!res.ok)throw Error(res.status===403?'Откройте вкладку через admin.bat':await res.json())
+ data=await res.json();show(kind);$('status').textContent=body?'Сохранено. Обновите вкладку сайта.':''
+ }catch(e){$('status').textContent=e.message;scrollTo(0,0)}
+}
+$('shop').onclick=()=>show('shop');$('releases').onclick=()=>show('releases');$('cancel').onclick=()=>show(kind);$('add').onclick=()=>edit()
+f.onsubmit=async e=>{
+ e.preventDefault()
+ const fields={...Object.fromEntries(new FormData(f)),kind,uid},file=$('cover').files[0]
+ if(file){
+ if(file.size>8388608)return alert('Максимум 8 МБ')
+ fields.image=await new Promise(resolve=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result.split(',')[1]);reader.readAsDataURL(file)})
+ }
+ await request(JSON.stringify(fields))
+}
+request()
+</script></html>

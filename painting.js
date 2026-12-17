@@ -17,7 +17,6 @@
     return t*t*(3-2*t);
   };
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  let opening=false;
   let active, fading, timer, oldScale;
   // При касании браузер может притянуть click к соседней активной области.
   let touchHit;
@@ -27,7 +26,7 @@
   scene.objects.forEach(item => {
     const {id,path,name,description} = item;
     const zone = make(map.querySelector('#zones'),'path',{
-      d:path,id,role:'button',tabindex:0, 'aria-label':name+' — '+description
+      d:path,id,role:'button',tabindex:0,'aria-haspopup':'dialog', 'aria-label':item.section+' — '+description
     });
     // Отсекаем внутреннюю половину всех штрихов и размытия, включая полутень.
     const clip = make(defs,'clipPath',{id:id+'-outside',clipPathUnits:'userSpaceOnUse'});
@@ -49,11 +48,13 @@
     const hint=make(map.querySelector('#hints'),'g',{'data-hint':id});
     const shadow=make(make(hint,'g',{'clip-path':outside}),'ellipse',{rx:139,ry:68,fill:'url(#shade)'});
     const word = make(hint,'g');
-    if(name==='button') make(word,'use',{href:'#handwriting'});
-    else make(word,'text',{fill:'#fff1cc','font-family':'cursive','font-size':38,textLength:136,lengthAdjust:'spacingAndGlyphs'}).textContent=name;
+    make(word,'text',{fill:'#fff5bd','font-family':'Caveat, cursive','font-weight':700,'letter-spacing':'-1.1',
+      'font-size':name.length>6?47:57,x:68,'text-anchor':'middle',filter:'url(#pencil)'}).textContent=name;
     const area={item,zone,lamp,hint,shadow,word,level:0};
     // pointerenter может возникнуть без движения мыши при первой отрисовке SVG.
     zone.addEventListener('pointermove',e=>{if(e.pointerType!=='touch') select(area);});
+    zone.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')select(area);});
+    zone.addEventListener('pointercancel',()=>{if(active===area)select(null);});
     zone.addEventListener('pointerleave',e => { if(e.pointerType!=='touch' && active===area) select(null); });
     zone.addEventListener('focus',()=>{ if(zone.matches(':focus-visible')) select(area); });
     zone.addEventListener('blur',()=>{ if(active===area) select(null); });
@@ -82,7 +83,7 @@
     }
     x=clamp(x,left+18*size,right-154*size);
     y=clamp(y,top+54*size,bottom-40*size);
-    a.word.setAttribute('transform',`translate(${x} ${y}) rotate(-6) scale(${size})`);
+    a.word.setAttribute('transform',`translate(${x} ${y}) rotate(-4) scale(${size})`);
     a.shadow.setAttribute('transform',`translate(${x+67*size} ${y-15*size}) rotate(-6) scale(${size})`);
   }
 
@@ -95,7 +96,7 @@
   }
 
   function select(next){
-    if(opening || active===next)return;
+    if(active===next)return;
     cancelAnimationFrame(timer);
     const now=performance.now();
     if(fading){clear(fading);fading=null;}
@@ -118,12 +119,10 @@
     render();
   }
 
+  window.addEventListener('storyreset',()=>select(null));
   function press(a) {
     select(a);
-    if (a.item.href && !opening) {
-      opening=true;
-      openStory(a.item.id, () => { opening=false; select(null); });
-    }
+    if(a.item.href) window.openStory(a.item.href);
   }
 
   // Кадры света независимы от прежней частоты появления подписи.

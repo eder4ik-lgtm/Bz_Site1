@@ -2,18 +2,26 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Включить музыку</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>it's good to be a tree</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
   <script defer src="config.js"></script>
   <script defer src="painting.js"></script>
-  <link rel="stylesheet" href="stories.css">
-  <script defer src="stories.js"></script>
   <script defer src="playlist.js?v=1ddd5d5"></script>
   <script defer src="player.js?v=1ddd5d5"></script>
+  <link rel="stylesheet" href="stories.css">
+  <link rel="stylesheet" href="assets/fa28bcefb7-inter.css">
+  <script defer src="label.js"></script>
+  <script defer src="docs.js"></script>
+  <script defer src="inventory.js"></script>
+  <script defer src="store.js"></script>
+  <script defer src="sections.js"></script>
+  <script defer src="flight.js"></script>
+  <script defer src="stories.js"></script>
 </head>
 <body>
+ <div id="stage">
   <main id="window" aria-label="Интерактивная картина">
     <div id="canvas">
       <img src="painting.png" alt="Сказочная страна с радугой, замком и волшебником" width="2000" height="1500" draggable="false" fetchpriority="high">
@@ -49,8 +57,19 @@
       </svg>
     </div>
   </main>
-  <section id="story" hidden tabindex="-1"></section>
 
+  <div id="experience">
+  <section id="story" hidden>
+    <div id="sheet" tabindex="-1">
+      <div class="paper" aria-hidden="true"></div>
+      <button type="button" class="exit" aria-label="Закрыть и вернуться к картине">
+        <svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 5Q12 10 26 26M26 6Q20 10 6 25M7 25L19 13"/>
+        </svg>
+      </button>
+      <div id="reader" role="region" tabindex="0"></div>
+    </div>
+  </section>
   <div class="dock paused" id="dock">
     <button id="open" aria-label="включить музыку" aria-controls="player" aria-expanded="false">
       <svg viewBox="0 0 406 132" aria-hidden="true">
@@ -88,5 +107,12 @@
     </svg>
     <audio id="audio" preload="none"></audio>
   </div>
+  </div>
+ </div>
+ <footer id="legal">
+   <span>© 2026 it's good to be a tree</span>
+   <a href="#privacy">Политика конфиденциальности</a><a href="#offer">Публичная оферта</a>
+   <span>ИП Пушкин Сергей Викторович · ОГРНИП 318774600395431</span>
+ </footer>
 </body>
 </html>

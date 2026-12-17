@@ -1,0 +1,128 @@
+"""Single-user editor. Only inventory.js and covers are needed by the storefront."""
+from pathlib import Path
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from urllib.parse import urlsplit
+import base64, hashlib, json, os, secrets, sqlite3, sys, webbrowser
+
+ROOT = Path(__file__).resolve().parent
+DATA = Path(os.getenv("LOCALAPPDATA", Path.home())) / "TreeCatalog" / hashlib.sha256(str(ROOT).encode()).hexdigest()[:12]
+SITE = ROOT / "inventory.js"
+HOST = "127.0.0.1:8850"
+KEY = secrets.token_urlsafe(32)
+
+def read_js(path):
+    return json.loads(path.read_text("utf8").split("=",1)[1].strip().rstrip(";"))
+
+def seed():
+    if SITE.exists():
+        return read_js(SITE)
+    catalog = read_js(ROOT/"catalog.js")
+    details = read_js(ROOT/"label.js")["details"]
+    result = {"shop":[], "releases":[]}
+    for kind,number in [("shop","463660712704"),("releases","167709568644")]:
+        for item in catalog[number]["products"]:
+            row = {key:item[key] for key in ("uid","title","gallery","price","quantity","descr","url")}
+            if kind=="releases":
+                row["details"]=details[item["url"].split("/")[0]]
+                if not row["details"]["text"]:
+                    row["details"]["text"]=item["text"].replace("<br />","\n").replace("&amp;","&")
+            result[kind].append(row)
+    return result
+
+def rows():
+    return [dict(json.loads(data),kind=k,position=n,hidden=bool(h)) for k,n,h,data in
+        db.execute("SELECT kind,position,hidden,data FROM items ORDER BY kind,position,rowid DESC")]
+
+def publish():
+    public={"shop":[],"releases":[]}
+    for r in rows():
+        if not r.pop("hidden"):
+            r.pop("position")
+            public[r.pop("kind")].append(r)
+    tmp=SITE.with_suffix(".tmp")
+    tmp.write_text("const inventory = "+json.dumps(public,ensure_ascii=False,indent=2)+";\n","utf8")
+    tmp.replace(SITE)
+
+def init():
+    global db
+    DATA.mkdir(parents=True,exist_ok=True)
+    db=sqlite3.connect(DATA/"catalog.sqlite3")
+    with db:
+        if not db.execute("SELECT 1 FROM sqlite_master WHERE name='items'").fetchone():
+            db.execute("BEGIN")
+            db.execute("CREATE TABLE items(uid INTEGER PRIMARY KEY,kind TEXT,position INTEGER,hidden INTEGER,data TEXT)")
+            for kind,items in seed().items():
+                for pos,r in enumerate(items,1):
+                    db.execute("INSERT INTO items VALUES(?,?,?,0,?)",(r["uid"],kind,pos,json.dumps(r,ensure_ascii=False)))
+        publish()
+
+def save(f):
+    kind=f["kind"]
+    if kind not in ("shop","releases") or not f["title"].strip():raise ValueError("Нужно название")
+    uid=int(f["uid"] or secrets.randbelow(900000000000)+100000000000)
+    prior=db.execute("SELECT data FROM items WHERE uid=? AND kind=?",(uid,kind)).fetchone()
+    if bool(f["uid"])!=bool(prior):raise ValueError("Обновите список")
+    r=json.loads(prior[0]) if prior else dict(uid=uid,url=f"release-{uid}/index.html")
+    r["title"]=f["title"].strip()
+    if kind=="shop":
+        r.update(price=int(f["price"]),quantity=int(f["quantity"]),descr=f["body"])
+        if not 0<=r["price"]<=100000000 or not 0<=r["quantity"]<=1000000:raise ValueError("Проверьте цену и количество")
+    else:
+        old=r.get("details",{})
+        logos={n:i for n,u,i in old.get("links",[])}
+        links=[]
+        for line in f["links"].splitlines():
+            if not line.strip():continue
+            name,_,url=line.partition("|")
+            url=url.strip()
+            if not name.strip() or urlsplit(url).scheme!="https" or not urlsplit(url).hostname:
+                raise ValueError("Формат ссылки — Название | https://…")
+            links.append([name.strip(),url,logos.get(name.strip(),"")])
+        r["details"]=dict(text=f["body"],links=links,art=old.get("art",""))
+    if f.get("image"):
+        raw=base64.b64decode(f["image"],validate=True)
+        ext="jpg" if raw.startswith(b"\xff\xd8\xff") else "png" if raw.startswith(b"\x89PNG\r\n\x1a\n") else "webp" if raw[:4]==b"RIFF" and raw[8:12]==b"WEBP" else None
+        if not ext:raise ValueError("Выберите JPEG, PNG или WebP")
+        path="assets/"+hashlib.sha256(raw).hexdigest()[:24]+"."+ext
+        (ROOT/path).write_bytes(raw)
+        r["gallery"]=json.dumps([dict(img=path)])
+        if kind=="releases":r["details"]["art"]=path
+    if not r.get("gallery"):raise ValueError("Добавьте обложку")
+    with db:
+        db.execute("INSERT OR REPLACE INTO items VALUES(?,?,?,?,?)",(uid,kind,int(f["position"]),int(bool(f.get("hidden"))),json.dumps(r,ensure_ascii=False)))
+        publish()
+
+class Editor(BaseHTTPRequestHandler):
+    def log_message(self,*args):pass
+    def reply(self,data,html=False,code=200):
+        body=(data if html else json.dumps(data,ensure_ascii=False)).encode()
+        self.send_response(code)
+        self.send_header("Content-Type",("text/html" if html else "application/json")+"; charset=utf-8")
+        self.send_header("Cache-Control","no-store")
+        self.send_header("X-Frame-Options","DENY")
+        self.send_header("Referrer-Policy","no-referrer")
+        self.end_headers()
+        self.wfile.write(body)
+    def do_GET(self):
+        if self.headers.get("Host")!=HOST:return self.send_error(403)
+        if self.path=="/":return self.reply((ROOT/"editor.html").read_text("utf8"),True)
+        if self.path=="/items" and self.headers.get("X-Editor")==KEY:return self.reply(rows())
+        self.send_error(403)
+    def do_POST(self):
+        if self.path!="/items" or self.headers.get("Host")!=HOST or self.headers.get("Origin")!="http://"+HOST or self.headers.get("X-Editor")!=KEY:return self.send_error(403)
+        try:
+            length=int(self.headers["Content-Length"])
+            if not 0<length<=12000000:raise ValueError("Максимальный размер обложки 8 МБ")
+            save(json.loads(self.rfile.read(length)))
+            self.reply(rows())
+        except (ValueError,KeyError,TypeError,OverflowError) as e:self.reply(str(e),code=400)
+        except (OSError,sqlite3.Error):self.reply("Ошибка записи. Проверьте права и место на диске.",code=500)
+
+if __name__=="__main__":
+    if "--init" in sys.argv:init()
+    else:
+        with HTTPServer(("127.0.0.1",8850),Editor) as server:
+            init()
+            webbrowser.open("http://"+HOST+"/#"+KEY)
+            print("Tree editor | Ctrl+C to stop")
+            server.serve_forever()
